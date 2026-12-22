@@ -5,9 +5,11 @@ import { createClient } from "redis";
 
 // get redis url
 const REDIS_URL =
+  process.env.REDIS_URL ||
   (process.env.NODE_ENV === "development"
-    ? process.env.REDIS_URL
-    : process.env.REDIS_URL_PROD) || "redis://localhost:6379";
+    ? process.env.REDIS_URL_DEV
+    : process.env.REDIS_URL_PROD) ||
+  "redis://localhost:6379";
 
 if (!REDIS_URL) {
   throw new Error("Please config REDIS_URL in env file");

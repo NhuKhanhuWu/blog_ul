@@ -21,7 +21,7 @@ services:
       - "3000:3000"
     environment:
       - NODE_ENV=production
-      - REDIS_URL=${REDIS_URL}
+      - REDIS_URL=redis://redis:6379
       - DATABASE_CLOUD=${DATABASE_CLOUD}
       - DATABASE_LOCAL=${DATABASE_LOCAL}
       - DATABASE_PASSWORD=${DATABASE_PASSWORD}
