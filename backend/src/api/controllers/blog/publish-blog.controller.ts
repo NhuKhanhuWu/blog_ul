@@ -4,11 +4,15 @@ import z from "zod";
 import { BlogModel } from "../../models/blog.model";
 import AppError from "../../utils/error/app-error";
 import catchAsync from "../../utils/error/catch-async";
+import { moveBlogImageToPublish } from "../../supabase/uploadImages";
 import { publishBlogDataSchema } from "../../validation/blog.validation";
 
 export const publishBlog = catchAsync(async (req, res) => {
   const { id: blogId } = req.params;
   const userId = req.user?.id;
+
+  if (!userId) throw new AppError("Not authenticated!", 401);
+  if (!blogId) throw new AppError("Blog id required", 400);
 
   // find blog
   const blog = await BlogModel.findOne({
@@ -31,6 +35,20 @@ export const publishBlog = catchAsync(async (req, res) => {
         message: issue.message,
       })),
     });
+  }
+
+  for (const block of blog.content) {
+    if (block.type !== "image" || block.isEmbed || !block.img) continue;
+
+    const publishedUrl = await moveBlogImageToPublish(
+      userId,
+      blogId,
+      block.img,
+    );
+
+    if (publishedUrl) {
+      block.img = publishedUrl;
+    }
   }
 
   // Publish
