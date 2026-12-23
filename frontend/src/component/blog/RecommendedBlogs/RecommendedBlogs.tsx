@@ -20,7 +20,9 @@ function RecommendedBlogs({ curBlog }: { curBlog: BlogDetailProps }) {
       typeof category === "string" ? category : category._id,
     )
     .join(",");
-  const query = `categories=${categories}&logic=or`;
+  let query = `logic=or`;
+  if (categories.length !== 0) query += `&categories=${categories}`;
+
   const {
     data,
     fetchNextPage,
