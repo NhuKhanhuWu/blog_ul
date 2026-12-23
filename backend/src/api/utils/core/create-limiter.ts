@@ -21,9 +21,10 @@ interface RateLimitOptions {
 
 // Initialize Redis client (Shared across all limiters)
 const REDIS_URL =
-  process.env.NODE_ENV === "development"
+  process.env.REDIS_URL ||
+  (process.env.NODE_ENV === "development"
     ? process.env.REDIS_URL_DEV
-    : process.env.REDIS_URL_PROD;
+    : process.env.REDIS_URL_PROD);
 const redisClient = createClient({
   url: REDIS_URL || "redis://localhost:6379",
 });
