@@ -2,19 +2,31 @@
 
 import { useCategorySelector } from "../../../hook/category/useCategorySelector";
 import { ICategory } from "../../../types/category.type";
+import { CategoryRecommendation } from "../../../types/category-recommendation.type";
+import { FaCheckCircle } from "react-icons/fa";
 import SelectedCategories from "../../category/SelectedCategories";
+import CategoryList from "./CategoryList";
+import CategorySuggestions from "./CategorySuggestions";
 import styles from "./BlogEditorDetail.module.scss";
 
 interface CategorySelectorProps {
   selectedCategories: ICategory[];
   onChange: (categories: ICategory[]) => void;
   maxSelected?: number;
+  recommendations?: CategoryRecommendation[];
+  recommendationError?: Error | null;
+  isRecommending?: boolean;
+  onSuggest?: () => void;
 }
 
 function CategorySelector({
   selectedCategories,
   onChange,
   maxSelected = 50,
+  recommendations,
+  recommendationError,
+  isRecommending = false,
+  onSuggest,
 }: CategorySelectorProps) {
   const selectedIds = selectedCategories.map((category) => category._id);
   const {
@@ -61,41 +73,46 @@ function CategorySelector({
   };
 
   return (
-    <div>
-      <SelectedCategories
-        categories={selectedCategories}
-        onRemove={handleRemove}
+    <div className={styles.categorySelector}>
+      {onSuggest && (
+        <CategorySuggestions
+          recommendations={recommendations}
+          recommendationError={recommendationError}
+          isRecommending={isRecommending}
+          onSuggest={onSuggest}
+          selectedIds={selectedIds}
+          canSelectMore={canSelectMore}
+          onToggle={handleToggle}
+        />
+      )}
+
+      <CategoryList
+        search={search}
+        onSearchChange={setSearch}
+        categories={categories}
+        selectedIds={selectedIds}
+        onToggle={handleToggle}
+        lastElementRef={lastElementRef}
+        isPending={isPending}
+        isFetchingNextPage={isFetchingNextPage}
       />
 
-      <input
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        placeholder="Search categories..."
-        className="input"
-      />
-
-      <div className={styles.categories}>
-        {categories.map((category) => {
-          const selected = selectedIds.includes(category._id);
-
-          return (
-            <div className="checkbox" key={category._id}>
-              <input
-                id={category._id}
-                type="checkbox"
-                value={category._id}
-                checked={selected}
-                onChange={() => handleToggle(category)}
-              />
-
-              <label htmlFor={category._id}>{category.name}</label>
-            </div>
-          );
-        })}
-
-        <div ref={lastElementRef} />
-
-        {(isPending || isFetchingNextPage) && <span>Loading...</span>}
+      <div className={styles.selectedSummary}>
+        <div className={styles.selectedStatus}>
+          <FaCheckCircle aria-hidden="true" />
+          <span>
+            {selectedCategories.length === 0
+              ? "No category selected"
+              : `${selectedCategories.length} ${
+                  selectedCategories.length === 1 ? "category" : "categories"
+                } selected`}
+          </span>
+        </div>
+        <SelectedCategories
+          categories={selectedCategories}
+          onRemove={handleRemove}
+          variant="summary"
+        />
       </div>
 
       {selectedIds.length >= maxSelected && (

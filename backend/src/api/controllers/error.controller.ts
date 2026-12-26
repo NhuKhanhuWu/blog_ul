@@ -40,6 +40,20 @@ const globalErrHandler = (
   res: Response,
   next: NextFunction
 ) => {
+  if (err.type === "entity.parse.failed") {
+    return res.status(400).json({
+      status: "fail",
+      message: "Invalid JSON request body",
+    });
+  }
+
+  if (err.type === "entity.too.large") {
+    return res.status(413).json({
+      status: "fail",
+      message: "Request body is too large",
+    });
+  }
+
   err.statusCode = err.statusCode || 500;
   err.status = err.status || "error";
 

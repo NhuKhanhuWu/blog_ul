@@ -144,4 +144,6 @@ vite.config.ts.timestamp-*
 /frontend/.env
 /frontend/.env.production
 /backend/config.env
+/backend/config.dev.env
+/backend/config.prod.env
 .env
