@@ -4,6 +4,8 @@
   "main": "index.js",
   "scripts": {
     "test": "jest",
+    "test:embeddings": "node scripts/test-embeddings.mjs",
+    "dev": "node -r ./scripts/dev-env.cjs ./node_modules/ts-node-dev/lib/bin.js --respawn --transpile-only src/index.ts",
     "server": "ts-node-dev --respawn --transpile-only src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js"
@@ -24,6 +26,7 @@
     "typescript": "^5.9.3"
   },
   "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
     "@supabase/supabase-js": "^2.112.3",
     "@types/bcrypt": "^6.0.0",
     "@types/cookie-parser": "^1.4.10",

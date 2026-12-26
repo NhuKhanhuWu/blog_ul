@@ -16,7 +16,7 @@ const AUTH_WHITE_LIST = [
   /^\/auth\/signup/,
   /^\/auth\/refresh-token/,
   /^\/auth\/forgot-password/,
-  /^\/category/,
+  /^\/category(?:\?.*)?$/,
   /^\/blog$/,
 ];
 

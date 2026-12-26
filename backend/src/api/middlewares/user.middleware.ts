@@ -1,5 +1,6 @@
 /** @format */
 
+import { ipKeyGenerator } from "express-rate-limit";
 import { createLimiter } from "../utils/core/create-limiter";
 
 // ---- change email -----
@@ -16,7 +17,10 @@ export const changeEmailByIPLimiter = createLimiter({
   windowMs: 60 * 60 * 1000,
   message:
     "You can only request change email 15 times every 1 hour with your device.",
-  keyGenerator: (req) => req.ip || "",
+  keyGenerator: (req) => {
+    const ip = req.ip;
+    return ip ? ipKeyGenerator(ip) : "";
+  },
 });
 
 // Prevent an IP from using automated OTP-cracking tools (e.g., maximum of 20 attempts within 5 minutes)

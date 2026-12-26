@@ -13,13 +13,13 @@ interface IGetPipeLine {
 }
 
 const getParam = (req: Request) => {
-  const page = req.query.page ? parseInt(req.query.page as string, 10) : 1;
+  const page = req.query.page ? parseInt(req.query.page as string, 10) : 0;
   const keyword = req.query.name;
-  if (page < 1) {
-    throw new AppError("Page number must be greater than 0", 400);
+  if (page < 0) {
+    throw new AppError("Page number must be greater or equal 0", 400);
   }
 
-  const skip = (page - 1) * 15;
+  const skip = page * 15;
   const limit = 15;
 
   return { keyword, skip, limit };

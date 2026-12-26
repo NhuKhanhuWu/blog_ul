@@ -8,7 +8,7 @@ export function useCategories(categoryName?: string) {
   return useInfiniteQuery<ICategoriesResponse, Error>({
     queryKey: ["categories", categoryName],
 
-    initialPageParam: 1,
+    initialPageParam: 0,
 
     queryFn: ({ pageParam, signal }) => {
       if (!navigator.onLine) {
@@ -19,7 +19,7 @@ export function useCategories(categoryName?: string) {
     },
 
     getNextPageParam: (lastPage, pages) =>
-      lastPage.hasNext ? pages.length + 1 : undefined,
+      lastPage.hasNext ? pages.length : undefined,
 
     networkMode: "online",
     retry: false,

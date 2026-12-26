@@ -6,13 +6,21 @@ import styles from "./SelectedCategories.module.scss";
 interface SelectedCategoriesProps {
   categories: ICategory[];
   onRemove: (id: string) => void;
+  variant?: "default" | "summary";
 }
 
-function SelectedCategories({ categories, onRemove }: SelectedCategoriesProps) {
+function SelectedCategories({
+  categories,
+  onRemove,
+  variant = "default",
+}: SelectedCategoriesProps) {
   if (categories.length === 0) return null;
 
   return (
-    <div className={styles.chips}>
+    <div
+      className={`${styles.chips} ${
+        variant === "summary" ? styles.summary : ""
+      }`}>
       {categories.map((category) => (
         <div key={category._id} className={styles.chip}>
           <span>{category.name}</span>
