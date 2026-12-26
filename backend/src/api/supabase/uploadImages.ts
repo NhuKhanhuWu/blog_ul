@@ -165,23 +165,90 @@ export const createBlogImageSignedUploadUrl = async (
 export const moveBlogImageToPublish = async (
   userId: string,
   blogId: string,
-  fileName: string,
-) => {
+  imageUrl: string,
+): Promise<string | null> => {
+  const configuredSupabaseUrl = process.env.SUPABASE_URL;
+  if (!configuredSupabaseUrl) {
+    throw new AppError("Supabase URL is not configured", 500);
+  }
+
+  const parsedImageUrl = new URL(imageUrl);
+  if (parsedImageUrl.origin !== new URL(configuredSupabaseUrl).origin) {
+    return null;
+  }
+
+  const pathSegments = parsedImageUrl.pathname
+    .split("/")
+    .filter(Boolean)
+    .map(decodeURIComponent);
+  const ownedImagePath = [
+    "storage",
+    "v1",
+    "object",
+    "public",
+    DEFAULT_BLOG_IMAGE_BUCKET,
+    userId,
+    blogId,
+  ];
+
+  if (
+    !ownedImagePath.every((segment, index) => pathSegments[index] === segment) ||
+    pathSegments.length !== ownedImagePath.length + 2
+  ) {
+    return null;
+  }
+
+  const [folder, fileName] = pathSegments.slice(ownedImagePath.length);
+  if (!fileName || fileName.includes("/") || fileName.includes("\\")) {
+    return null;
+  }
+
+  const publicUrl = getPublicUrl(
+    DEFAULT_BLOG_IMAGE_BUCKET,
+    [userId, blogId, BLOG_PUBLISH_FOLDER, fileName].join("/"),
+  );
+
+  if (folder === BLOG_PUBLISH_FOLDER) {
+    return publicUrl;
+  }
+
+  if (folder !== BLOG_TEMP_FOLDER) {
+    return null;
+  }
+
   const fromPath = [userId, blogId, BLOG_TEMP_FOLDER, fileName].join("/");
-
   const toPath = [userId, blogId, BLOG_PUBLISH_FOLDER, fileName].join("/");
+  const storage = supabase.storage.from(DEFAULT_BLOG_IMAGE_BUCKET);
 
-  const { error } = await supabase.storage
-    .from(DEFAULT_BLOG_IMAGE_BUCKET)
-    .move(fromPath, toPath);
+  const publishedImageExists = async () => {
+    const { data, error } = await storage.list(
+      [userId, blogId, BLOG_PUBLISH_FOLDER].join("/"),
+      { search: fileName, limit: 1 },
+    );
+
+    if (error) {
+      throw new AppError(
+        `Failed to check published blog image: ${error.message}`,
+        502,
+      );
+    }
+
+    return data.some((file) => file.name === fileName);
+  };
+
+  if (await publishedImageExists()) {
+    return publicUrl;
+  }
+
+  const { error } = await storage.move(fromPath, toPath);
 
   if (error) {
+    if (await publishedImageExists()) {
+      return publicUrl;
+    }
+
     throw new AppError(`Failed to move blog image: ${error.message}`, 502);
   }
 
-  return {
-    fromPath,
-    toPath,
-    publicUrl: getPublicUrl(DEFAULT_BLOG_IMAGE_BUCKET, toPath),
-  };
+  return publicUrl;
 };

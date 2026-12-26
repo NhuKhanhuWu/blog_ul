@@ -2,6 +2,11 @@
 
 import { BlogModel } from "../../api/models/blog.model";
 import { publishBlog } from "../../api/controllers/blog/publish-blog.controller";
+import { moveBlogImageToPublish } from "../../api/supabase/uploadImages";
+
+jest.mock("../../api/supabase/uploadImages", () => ({
+  moveBlogImageToPublish: jest.fn(),
+}));
 
 describe("publishBlog", () => {
   const response = {
@@ -84,6 +89,66 @@ describe("publishBlog", () => {
       ...publishedBlogData,
     });
 
+    expect(next).not.toHaveBeenCalled();
+  });
+
+  it("moves uploaded images and saves their published URLs", async () => {
+    const tempUrl =
+      "https://storage.example/storage/v1/object/public/blog-images/user-1/blog-1/temp/image.jpg";
+    const publishedUrl =
+      "https://storage.example/storage/v1/object/public/blog-images/user-1/blog-1/publish/image.jpg";
+    (moveBlogImageToPublish as jest.Mock).mockResolvedValue(publishedUrl);
+
+    const publishedBlogData = {
+      _id: "blog-1",
+      isDraft: false,
+    };
+    const publishedBlog = {
+      toObject: jest.fn(() => publishedBlogData),
+    };
+    const imageBlock = {
+      type: "image",
+      img: tempUrl,
+      isEmbed: false,
+    };
+    const blog = {
+      title: "A blog with an uploaded image",
+      authors: ["Author"],
+      categories: [],
+      content: [imageBlock],
+      isPrivate: false,
+      isDraft: true,
+      pub_date: null as Date | null,
+      toObject: jest.fn(() => ({
+        title: "A blog with an uploaded image",
+        authors: ["Author"],
+        categories: [],
+        content: [{ ...imageBlock }],
+        isPrivate: false,
+        isDraft: true,
+        pub_date: null,
+      })),
+      save: jest.fn().mockResolvedValue(publishedBlog),
+    };
+    jest.spyOn(BlogModel, "findOne").mockResolvedValue(blog as any);
+    const next = jest.fn();
+
+    await publishBlog(
+      {
+        params: { id: "blog-1" },
+        user: { id: "user-1" },
+      } as any,
+      response as any,
+      next,
+    );
+
+    expect(moveBlogImageToPublish).toHaveBeenCalledWith(
+      "user-1",
+      "blog-1",
+      tempUrl,
+    );
+    expect(imageBlock.img).toBe(publishedUrl);
+    expect(blog.save).toHaveBeenCalledTimes(1);
     expect(next).not.toHaveBeenCalled();
   });
 

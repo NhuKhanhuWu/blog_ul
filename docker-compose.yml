@@ -19,12 +19,11 @@ services:
     container_name: blogie-backend-prod
     ports:
       - "3000:3000"
+    env_file:
+      - ./backend/config.prod.env
     environment:
       - NODE_ENV=production
       - REDIS_URL=redis://redis:6379
-      - DATABASE_CLOUD=${DATABASE_CLOUD}
-      - DATABASE_LOCAL=${DATABASE_LOCAL}
-      - DATABASE_PASSWORD=${DATABASE_PASSWORD}
     depends_on:
       - redis
     restart: always

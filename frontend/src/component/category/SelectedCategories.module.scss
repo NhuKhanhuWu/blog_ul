@@ -9,6 +9,12 @@
   overflow-y: scroll;
 }
 
+.summary {
+  margin-top: 0;
+  max-height: none;
+  overflow: visible;
+}
+
 .chip {
   display: flex;
   align-items: center;
@@ -16,5 +22,6 @@
   background: $blue-300;
   padding: 0.2rem 0.8rem;
   border-radius: 999px;
-  font-size: 1rem;
+  font-weight: 700;
+  font-size: 1.2rem;
 }

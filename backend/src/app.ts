@@ -14,10 +14,11 @@ import cmtRouter from "./api/routers/comment.router";
 import voteRouter from "./api/routers/vote.router";
 import categoryRouter from "./api/routers/category.router";
 import { globalLimiter } from "./api/middlewares/global.middleware";
+import { jsonBodyParser } from "./api/middlewares/json-body-parser.middleware";
 import authRouter from "./api/routers/auth.router";
 
 const app = express();
-app.use(express.json());
+app.use(jsonBodyParser);
 app.use(cookieParser());
 
 // trust origin only

@@ -1,6 +1,6 @@
 /** @format */
 
-import rateLimit from "express-rate-limit";
+import rateLimit, { ipKeyGenerator } from "express-rate-limit";
 import { Request } from "express";
 import RedisStore from "rate-limit-redis";
 import { createClient } from "redis";
@@ -55,24 +55,28 @@ export function createLimiter({
     keyGenerator:
       keyGenerator ||
       ((req) => {
-        const clientIp = req.ip || "unknown";
+        const clientIp = req.ip;
 
-        // if user LOGIN: use User ID
+        // Normalize IPv6 addresses to prevent rate-limit bypass.
+        // IPv4 addresses retain their original identity.
+        const normalizedIp = clientIp ? ipKeyGenerator(clientIp) : "unknown";
+
+        // If user is logged in: use User ID
         const userId = req.user?.id;
         if (userId) {
           return `user:${userId}`;
         }
 
-        // get Device ID from header
+        // Get Device ID from header
         const deviceId = req.headers["x-device-id"];
 
         if (deviceId) {
-          // combine IP and Device ID
-          return `device:${clientIp}:${deviceId}`;
+          // Combine normalized IP and Device ID
+          return `device:${normalizedIp}:${deviceId}`;
         }
 
-        // fallback: if request does not have device-id (use tool like postman) => use ip
-        return `ip:${clientIp}`;
+        // Fallback: use IP
+        return `ip:${normalizedIp}`;
       }),
   });
 }
